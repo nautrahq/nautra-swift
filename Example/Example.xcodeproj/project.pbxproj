@@ -1,0 +1,38 @@
+// !$*UTF8*$!
+{
+archiveVersion = 1;
+classes = {};
+objectVersion = 77;
+objects = {
+C00000000000000000000001 = {isa = PBXFileSystemSynchronizedRootGroup; name = "App"; path = "App"; sourceTree = "<group>"; };
+C00000000000000000000002 = {isa = PBXFileSystemSynchronizedRootGroup; name = "NautraKitTests"; path = "../Tests/NautraKitTests"; sourceTree = "<group>"; };
+C00000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = NautraExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
+C00000000000000000000004 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = NautraKitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+C00000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = file; name = probe.tar; path = ../Tests/NautraKitTests/Fixtures/probe.tar; sourceTree = "<group>"; };
+C00000000000000000000006 = {isa = PBXBuildFile; fileRef = C00000000000000000000005; };
+C00000000000000000000007 = {isa = PBXGroup; children = (C00000000000000000000003, C00000000000000000000004, ); name = Products; sourceTree = "<group>"; };
+C00000000000000000000008 = {isa = PBXGroup; children = (C00000000000000000000046, C00000000000000000000001, C00000000000000000000002, C00000000000000000000005, C00000000000000000000007, ); sourceTree = "<group>"; };
+C00000000000000000000010 = {isa = XCLocalSwiftPackageReference; relativePath = ..; };
+C00000000000000000000011 = {isa = XCSwiftPackageProductDependency; productName = NautraKit; };
+C00000000000000000000012 = {isa = PBXBuildFile; productRef = C00000000000000000000011; };
+C00000000000000000000020 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+C00000000000000000000021 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (C00000000000000000000012, ); runOnlyForDeploymentPostprocessing = 0; };
+C00000000000000000000022 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (C00000000000000000000006, ); runOnlyForDeploymentPostprocessing = 0; };
+C00000000000000000000023 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+C00000000000000000000024 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+C00000000000000000000025 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+C00000000000000000000030 = {isa = PBXNativeTarget; name = NautraExample; productName = NautraExample; productReference = C00000000000000000000003; productType = "com.apple.product-type.application"; buildConfigurationList = C00000000000000000000040; buildPhases = (C00000000000000000000020, C00000000000000000000021, C00000000000000000000022, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (C00000000000000000000001, ); packageProductDependencies = (C00000000000000000000011, ); };
+C00000000000000000000031 = {isa = PBXNativeTarget; name = NautraKitTests; productName = NautraKitTests; productReference = C00000000000000000000004; productType = "com.apple.product-type.bundle.unit-test"; buildConfigurationList = C00000000000000000000041; buildPhases = (C00000000000000000000023, C00000000000000000000024, C00000000000000000000025, ); buildRules = (); dependencies = (C00000000000000000000032, ); fileSystemSynchronizedGroups = (C00000000000000000000002, ); };
+C00000000000000000000033 = {isa = PBXContainerItemProxy; containerPortal = C00000000000000000000050; proxyType = 1; remoteGlobalIDString = C00000000000000000000030; remoteInfo = NautraExample; };
+C00000000000000000000032 = {isa = PBXTargetDependency; target = C00000000000000000000030; targetProxy = C00000000000000000000033; };
+C00000000000000000000040 = {isa = XCConfigurationList; buildConfigurations = (C00000000000000000000042, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+C00000000000000000000041 = {isa = XCConfigurationList; buildConfigurations = (C00000000000000000000043, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+C00000000000000000000044 = {isa = XCConfigurationList; buildConfigurations = (C00000000000000000000045, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+C00000000000000000000042 = {isa = XCBuildConfiguration; name = Debug; buildSettings = { CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; PRODUCT_BUNDLE_IDENTIFIER = "$(EXAMPLE_ID)"; INFOPLIST_FILE = Info.plist; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES;  }; };
+C00000000000000000000043 = {isa = XCBuildConfiguration; name = Debug; buildSettings = { CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; PRODUCT_BUNDLE_IDENTIFIER = "$(EXAMPLE_ID).tests"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NautraExample.app/NautraExample"; BUNDLE_LOADER = "$(TEST_HOST)";  }; };
+C00000000000000000000046 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Example.xcconfig; sourceTree = "<group>"; };
+C00000000000000000000045 = {isa = XCBuildConfiguration; baseConfigurationReference = C00000000000000000000046; name = Debug; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 26.0; SWIFT_VERSION = 6.0; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; DEBUG_INFORMATION_FORMAT = dwarf;  }; };
+C00000000000000000000050 = {isa = PBXProject; attributes = {LastUpgradeCheck = 2660; }; buildConfigurationList = C00000000000000000000044; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = C00000000000000000000008; packageReferences = (C00000000000000000000010, ); preferredProjectObjectVersion = 77; productRefGroup = C00000000000000000000007; projectDirPath = ""; projectRoot = ""; targets = (C00000000000000000000030, C00000000000000000000031, ); };
+};
+rootObject = C00000000000000000000050;
+}

@@ -1,0 +1,5 @@
+// To run on a device, say whose team signs in Local.xcconfig, which git leaves out:
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   EXAMPLE_ID = com.example.nautra
+EXAMPLE_ID = io.github.nautrahq.example
+#include? "Local.xcconfig"
