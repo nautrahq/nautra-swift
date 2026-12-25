@@ -82,6 +82,35 @@ import Testing
         #expect(refused.contains { $0.host.hasPrefix("example.com") })
     }
 
+    @Test func anAllowedNameDoesNotLeadToThisDevice() async throws {
+        let (listener, port) = try await answerer()
+        defer { listener.cancel() }
+        let wire = Wire(allowed: [])
+        var refused: [NautraBox.Refusal] = []
+        wire.onRefusal = { refused.append($0) }
+        #expect(await wire.connect(to: .init(host: "localhost", port: port)) == nil)
+        #expect(refused.count == 1)
+        #expect(refused.first?.host == "localhost" && ["127.0.0.1", "::1"].contains(refused.first?.address))
+        // unless the address is written out
+        for endpoint in [NautraBox.Network.Endpoint(host: "localhost", port: port, address: "127.0.0.1"), .init(host: "127.0.0.1", port: port)] {
+            let link = await wire.connect(to: endpoint)
+            #expect(link != nil)
+            link?.cancel()
+        }
+        #expect(refused.count == 1)
+        wire.closeAll()
+        #expect(await wire.connect(to: .init(host: "127.0.0.1", port: port)) == nil)
+    }
+
+    @Test func knowsWhichAddressesArePublic() throws {
+        for a in ["1.1.1.1", "8.8.8.8", "172.32.0.1", "100.128.0.1", "2606:4700:4700::1111", "64:ff9b::808:808"] { #expect(Addresses.isPublic(try #require(Addresses.parse(a))), "\(a)") }
+        for a in ["127.0.0.1", "10.1.2.3", "172.31.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "255.255.255.255",
+                  "::1", "::", "::ffff:127.0.0.1", "fe80::1", "fd00:ec2::254", "ff02::1", "2002:7f00:1::", "64:ff9b::7f00:1", "64:ff9b::a9fe:a9fe", "64:ff9b:1::808:808"] {
+            #expect(!Addresses.isPublic(try #require(Addresses.parse(a))), "\(a)")
+        }
+        #expect(Addresses.parse("example.com") == nil)
+    }
+
     @Test func canBeEndedAndRunsSeveralAtOnce() async throws {
         let box = NautraBox(image: image, environment: ["WHO": "x"])
         let waiting = try box.start(["/bin/probe", "wait"])

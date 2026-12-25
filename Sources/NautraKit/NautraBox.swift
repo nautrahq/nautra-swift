@@ -67,7 +67,8 @@ import Foundation
         public struct Endpoint: Sendable, Hashable {
             public var host: String
             public var port: UInt16
-            /// Where the name leads, if not to what the device's own resolver says.
+            /// Where the name leads, if not to what the device's own resolver says. Only an address written here, or as
+            /// the host, may be of this device or of a network that is not public; a name that leads there is refused.
             public var address: String?
             public init(host: String, port: UInt16 = 443, address: String? = nil) { (self.host, self.port, self.address) = (host.lowercased(), port, address) }
         }
@@ -98,7 +99,12 @@ import Foundation
     public enum Output: Sendable, Equatable { case standardOutput(Data), standardError(Data) }
 
     /// Something a program tried and was not allowed to do.
-    public struct Refusal: Sendable, Equatable { public var host: String; public var port: Int }
+    public struct Refusal: Sendable, Equatable {
+        public var host: String
+        public var port: Int
+        /// Where an allowed name led, when that is why: to this device or a network that is not public.
+        public var address: String?
+    }
 }
 
 public enum NautraError: Error, Equatable, Sendable {

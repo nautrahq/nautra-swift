@@ -43,6 +43,7 @@ extension NautraBox {
             wire = Wire(allowed: box.network.endpoints)
             store = box.storage.map(Store.init)
             super.init()
+            wire.onRefusal = { [weak self] in self?.onRefusal?($0) }
 
             var config: [String: Any] = [
                 "arguments": arguments, "environment": box.environment.map { "\($0.key)=\($0.value)" }.sorted(),
