@@ -58,13 +58,24 @@ import Testing
         #expect(try await box.run(["/bin/probe", "get"]).exitCode == 1)
     }
 
-    @Test func storageNeverLeavesItsDirectory() {
+    @Test func storageNeverLeavesItsDirectory() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         let store = Store(storage: .init(directory: directory.appending(path: "in"), guestPath: "/data"))
-        store.write("../out", Data("x".utf8))
-        store.write("a/../../out", Data("x".utf8))
+        try store.write("../out", Data("x".utf8))
+        try store.write("a/../../out", Data("x".utf8))
         #expect(!FileManager.default.fileExists(atPath: directory.appending(path: "out").path))
         try? FileManager.default.removeItem(at: directory)
+    }
+
+    @Test func storageSaysWhenItFails() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = Store(storage: .init(directory: directory, guestPath: "/data"))
+        try store.write("a/b", Data("x".utf8))
+        #expect(throws: (any Error).self) { try store.write("a/b/c", Data("x".utf8)) } // a/b is a file
+        try store.remove("a")
+        try store.remove("a") // what is gone may go again
+        #expect(store.load().isEmpty)
     }
 
     @Test func reachesOnlyWhatItIsAllowed() async throws {
@@ -73,13 +84,17 @@ import Testing
         let allowed = NautraBox(image: image, network: .init([.init(host: "pong.example", port: port, address: "127.0.0.1")]))
         #expect(try await allowed.run(["/bin/probe", "dial", "pong.example:\(port)"]).text == "pong\n")
         // the right host at another port
-        #expect(try await allowed.run(["/bin/probe", "dial", "pong.example:\(port == 9 ? 10 : 9)"]).exitCode == 1)
+        var refused: [NautraBox.Refusal] = []
+        let other = port == 9 ? 10 : 9
+        let q = try allowed.start(["/bin/probe", "dial", "pong.example:\(other)"])
+        q.onRefusal = { refused.append($0) }
+        #expect(try await q.exitCode == 1)
+        #expect(refused == [.init(kind: .port, host: "pong.example", port: other)])
         // no network at all
         let p = try NautraBox(image: image).start(["/bin/probe", "dial", "example.com:443"])
-        var refused: [NautraBox.Refusal] = []
         p.onRefusal = { refused.append($0) }
         #expect(try await p.exitCode == 1)
-        #expect(refused.contains { $0.host.hasPrefix("example.com") })
+        #expect(refused.contains { $0.kind == .name && $0.host.hasPrefix("example.com") })
     }
 
     @Test func anAllowedNameDoesNotLeadToThisDevice() async throws {
@@ -90,7 +105,7 @@ import Testing
         wire.onRefusal = { refused.append($0) }
         #expect(await wire.connect(to: .init(host: "localhost", port: port)) == nil)
         #expect(refused.count == 1)
-        #expect(refused.first?.host == "localhost" && ["127.0.0.1", "::1"].contains(refused.first?.address))
+        #expect(refused.first?.kind == .address && refused.first?.host == "localhost" && ["127.0.0.1", "::1"].contains(refused.first?.address))
         // unless the address is written out
         for endpoint in [NautraBox.Network.Endpoint(host: "localhost", port: port, address: "127.0.0.1"), .init(host: "127.0.0.1", port: port)] {
             let link = await wire.connect(to: endpoint)
