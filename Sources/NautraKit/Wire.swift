@@ -22,7 +22,11 @@ import WebKit
         let id = a["id"] as? Int ?? 0
         switch op {
         case "open":
-            guard let name = a["name"] as? String, let port = (a["port"] as? Int).flatMap(UInt16.init(exactly:)), let endpoint = allowed.first(where: { $0.host == name.lowercased() && $0.port == port }) else { return (nil, "not allowed") }
+            guard let name = a["name"] as? String, let port = (a["port"] as? Int).flatMap(UInt16.init(exactly:)), !name.isEmpty else { return (nil, "not a request") }
+            guard let endpoint = allowed.first(where: { $0.host == name.lowercased() && $0.port == port }) else {
+                onRefusal?(.init(kind: .port, host: name.lowercased(), port: Int(port)))
+                return (nil, "not allowed")
+            }
             guard let link = await connect(to: endpoint) else { return (nil, "no connection") }
             let id = next
             next += 1
@@ -50,7 +54,7 @@ import WebKit
         if let address = endpoint.address { hosts = [.init(address)] } else if Addresses.parse(endpoint.host) != nil { hosts = [.init(endpoint.host)] } // written out, so meant
         else {
             let found = await Addresses.resolve(endpoint.host), good = found.filter(Addresses.isPublic)
-            if let first = found.first, good.isEmpty { onRefusal?(.init(host: endpoint.host, port: Int(endpoint.port), address: "\(first)")) }
+            if let first = found.first, good.isEmpty { onRefusal?(.init(kind: .address, host: endpoint.host, port: Int(endpoint.port), address: "\(first)")) }
             hosts = good.compactMap { a in (a as? IPv4Address).map { .ipv4($0) } ?? (a as? IPv6Address).map { .ipv6($0) } }
         }
         // Notices a peer that is gone without a word, as after the app was stopped for a while.

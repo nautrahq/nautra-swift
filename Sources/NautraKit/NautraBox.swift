@@ -100,9 +100,22 @@ import Foundation
 
     /// Something a program tried and was not allowed to do.
     public struct Refusal: Sendable, Equatable {
+        public enum Kind: String, Sendable {
+            /// No endpoint has this name.
+            case name
+            /// The name is allowed, at other ports.
+            case port
+            /// The name is allowed, and leads to this device or to a network that is not public.
+            case address
+            /// A connection to an address no allowed name stands for.
+            case connection
+            /// A datagram to such an address.
+            case datagram
+        }
+        public var kind: Kind
         public var host: String
         public var port: Int
-        /// Where an allowed name led, when that is why: to this device or a network that is not public.
+        /// Where the name led, if that is why.
         public var address: String?
     }
 }
@@ -118,5 +131,7 @@ public enum NautraError: Error, Equatable, Sendable {
     case terminated
     /// The system ended the process, usually for want of memory.
     case endedBySystem
+    /// Something could not be kept in the storage.
+    case storage(String)
     case failed(String)
 }

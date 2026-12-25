@@ -99,6 +99,10 @@ extension NautraBox {
             waiting = []
         }
 
+        private func keep(_ change: (Store) throws -> Void) {
+            do { if let store { try change(store) } } catch { end(.failure(.storage(error.localizedDescription))) }
+        }
+
         fileprivate func heard(_ m: [String: Any]) {
             let path = m["path"] as? String ?? "", data = (m["data"] as? String).flatMap { Data(base64Encoded: $0) }
             switch m["t"] as? String {
@@ -108,10 +112,10 @@ extension NautraBox {
                 for d in held { call("give(data)", ["data": d.base64EncodedString()]) }
                 if closed { call("finish()") }
             case "output": if let data { feed.yield(m["fd"] as? Int == 2 ? .standardError(data) : .standardOutput(data)) }
-            case "file": if let data { store?.write(path, data) }
-            case "directory": store?.write(path, nil)
-            case "gone": store?.remove(path)
-            case "refused": onRefusal?(Refusal(host: m["name"] as? String ?? "", port: m["port"] as? Int ?? 0))
+            case "file": if let data { keep { try $0.write(path, data) } }
+            case "directory": keep { try $0.write(path, nil) }
+            case "gone": keep { try $0.remove(path) }
+            case "refused": if let kind = (m["kind"] as? String).flatMap(Refusal.Kind.init) { onRefusal?(Refusal(kind: kind, host: m["name"] as? String ?? "", port: m["port"] as? Int ?? 0)) }
             case "kernel": kernelSaid += (m["text"] as? String ?? "") + "\n"
             case "unsupported": end(.failure(.unsupported))
             case "exit": end(kernelSaid.isEmpty ? .success(m["code"] as? Int ?? -1) : .failure(.failed(kernelSaid.trimmingCharacters(in: .newlines))))

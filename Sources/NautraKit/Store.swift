@@ -13,13 +13,13 @@ struct Store {
     }
 
     /// A nil `data` is a directory.
-    func write(_ path: String, _ data: Data?) {
+    func write(_ path: String, _ data: Data?) throws {
         guard let url = place(path) else { return }
-        try? FileManager.default.createDirectory(at: data == nil ? url : url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: data == nil ? url : url.deletingLastPathComponent(), withIntermediateDirectories: true)
         #if os(iOS)
-        try? data?.write(to: url, options: [.atomic, storage.protection])
+        try data?.write(to: url, options: [.atomic, storage.protection])
         #else
-        try? data?.write(to: url, options: .atomic)
+        try data?.write(to: url, options: .atomic)
         #endif
         guard storage.excludedFromBackup else { return }
         var root = storage.directory, values = URLResourceValues()
@@ -27,7 +27,10 @@ struct Store {
         try? root.setResourceValues(values)
     }
 
-    func remove(_ path: String) { if let url = place(path) { try? FileManager.default.removeItem(at: url) } }
+    func remove(_ path: String) throws {
+        guard let url = place(path) else { return }
+        do { try FileManager.default.removeItem(at: url) } catch CocoaError.fileNoSuchFile {}
+    }
 
     func load() -> [String: Any] {
         var all: [String: Any] = [:]
