@@ -38,7 +38,9 @@ The system shows it with its progress, and the person can end it there. List `$(
 
 In the background the system gives less processor time, and a program's timers may be up to a second late. If the app was stopped after all, the program goes on from where it was when the app is back, and `onInterruption` says how long that took.
 
-In the box, `localhost` is the box.
+## Where a name may lead
+
+A name you allow is refused if it leads to this device, a private network or any other address that is not public, and `onRefusal` says which address that was. To reach such a host, write its address out: `.init(host: "db.internal", port: 5432, address: "10.0.0.7")`. In the box, `localhost` is the box.
 
 ## Tests
 
